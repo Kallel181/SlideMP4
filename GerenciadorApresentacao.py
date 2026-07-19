@@ -6,7 +6,7 @@ import re
 import cv2
 import pygame
 import argparse
-from SlideMP4.config import *
+import config
 
 def mapear_videos(pasta):
     """Lê a pasta, encontra vídeos numerados e os organiza por cena e subcena."""
@@ -82,7 +82,7 @@ class PlayerApresentacao:
             pygame.display.set_icon(icone_surface)
         
         self.clock = pygame.time.Clock()
-        self.fonte = pygame.font.SysFont(FONTE_SLIDE, TAMANHO_FONTE)
+        self.fonte = pygame.font.SysFont(config.FONTE_SLIDE, config.TAMANHO_FONTE)
         
         self.cap = None
         self.estado = "PAUSE"  
@@ -193,11 +193,11 @@ class PlayerApresentacao:
         slide_info = self.playlist[self.indice_atual]
         
         texto = f"{slide_info['cena']}.{slide_info['subcena']}"
-        txt_surface = self.fonte.render(texto, True, COR_FONTE)
+        txt_surface = self.fonte.render(texto, True, config.COR_FONTE)
         self.screen.blit(txt_surface, (30, altura - 70))
         
         overlay = pygame.Surface((largura, altura), pygame.SRCALPHA)
-        cor_com_alpha = COR_PAUSE_FORCADO if self.pause_forcado else COR_ELEMENTOS
+        cor_com_alpha = config.COR_PAUSE_FORCADO if self.pause_forcado else config.COR_ELEMENTOS
         
         cx, cy = largura - 50, altura - 50
         if self.pause_forcado or self.estado == "PAUSE":
@@ -243,7 +243,7 @@ class PlayerApresentacao:
         acumulador_tempo = 0.0
 
         while executando:
-            self.screen.fill(COR_FUNDO)
+            self.screen.fill(config.COR_FUNDO)
             tempo_atual = time.time()
             dt = tempo_atual - ultimo_tempo
             ultimo_tempo = tempo_atual
@@ -256,10 +256,10 @@ class PlayerApresentacao:
                 elif event.type == pygame.VIDEORESIZE:
                     self.ler_proximo_frame(forcar_posicao=self.frame_atual)
                 elif event.type == pygame.KEYDOWN:
-                    if event.key == TECLA_PAUSAR:
+                    if event.key == config.TECLA_PAUSAR:
                         self.pause_forcado = not self.pause_forcado
                         
-                    elif event.key == TECLA_AVANCAR:
+                    elif event.key == config.TECLA_AVANCAR:
                         if tempo_atual - self.ultimo_clique_avancar < 0.3:
                             if self.indice_atual + 1 < self.total_slides:
                                 self.carregar_slide(self.indice_atual + 1)
@@ -283,7 +283,7 @@ class PlayerApresentacao:
                         self.tempo_pressionado_avancar = tempo_atual
                         self.ultimo_clique_avancar = tempo_atual
                         
-                    elif event.key == TECLA_VOLTAR:
+                    elif event.key == config.TECLA_VOLTAR:
                         if tempo_atual - self.ultimo_clique_voltar < 0.3:
                             if self.indice_atual > 0:
                                 self.carregar_slide(self.indice_atual - 1)
@@ -300,7 +300,7 @@ class PlayerApresentacao:
                         self.ultimo_clique_voltar = tempo_atual
 
                 elif event.type == pygame.KEYUP:
-                    if event.key == TECLA_AVANCAR:
+                    if event.key == config.TECLA_AVANCAR:
                         self.tempo_pressionado_avancar = None
                         if self.estado == "PLAY" and self.velocidade == 2:
                             # Se soltou o botão rápido e era modo de loop, mantém o "PLAY" para poder sair no fim do vídeo
@@ -350,6 +350,10 @@ if __name__ == "__main__":
     parser.add_argument("--config", action="store_true", help="Cria o projeto.json.")
     parser.add_argument("--fullscreen", action="store_true", help="Inicia em tela cheia.")
     
+    # Novas opções de tema adicionadas aqui:
+    parser.add_argument("--dark", action="store_true", help="Inicia no modo escuro (Padrão).")
+    parser.add_argument("--light", action="store_true", help="Inicia no modo claro.")
+    
     args = parser.parse_args()
     pasta_alvo = args.pasta.strip()
 
@@ -361,6 +365,12 @@ if __name__ == "__main__":
         modo_configuracao(pasta_alvo)
     else:
         if os.path.exists(os.path.join(pasta_alvo, "projeto.json")):
+            # Aplica o tema escolhido antes de instanciar a classe
+            if args.light:
+                config.aplicar_tema("light")
+            else:
+                config.aplicar_tema("dark") # Se passar --dark ou omitir, usa o dark
+
             player = PlayerApresentacao(pasta_alvo, fullscreen=args.fullscreen)
             player.running = True
             player.rodar()
