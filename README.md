@@ -88,3 +88,17 @@ Os mapeamentos de teclas seguem as constantes definidas no seu arquivo `config.p
 ## Customização de Interface
 
 Para alterar o ícone padrão da janela, adicione um arquivo de imagem com o nome `icone.png` no mesmo diretório do script principal. O programa o carregará automaticamente na inicialização. Fontes e cores podem ser ajustadas diretamente no arquivo `config.py`.
+
+## Ferramenta Auxiliar: Cortador de Vídeos
+
+O repositório inclui o script `slice.py`, uma ferramenta utilitária interativa para automatizar a preparação dos slides. Ele recebe um vídeo longo em formato `.mp4` e fatias baseadas em uma lista de frames informada diretamente no terminal. O corte é feito sem qualquer perda de qualidade ou framerate, gerando os subvídeos automaticamente na nomenclatura exigida pelo player (ex: `1_1.mp4`, `1_2.mp4`).
+
+### Como usar o Cortador:
+Execute o script pelo terminal:
+```bash
+python slice.py
+```
+
+O programa solicitará as informações interativamente:
+Nome do vídeo: Digite o nome do arquivo original (ex: 1.mp4).
+Frames de corte: Digite os pontos de divisão separados por vírgula (ex: 0,60,120,250,400).
